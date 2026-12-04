@@ -74,6 +74,70 @@ body {
   gap: 1.25rem;
 }
 
+/* Room for two clocks side by side when comparing. */
+.app__main--multi {
+  max-width: 1200px;
+}
+
+.clock-list {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr));
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.add-clock-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 1.1rem;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  background: transparent;
+  border: 1px dashed var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.add-clock-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.add-clock-button:hover:not(:disabled) {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.time-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.time-card__remove-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.time-card__remove-button:hover {
+  color: var(--danger);
+  background: rgba(248, 113, 113, 0.12);
+}
+
 .timezone-select {
   width: 100%;
   display: flex;
@@ -161,7 +225,6 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  margin-top: 1.5rem;
   font-size: 0.85rem;
   color: var(--text-muted);
   cursor: pointer;
@@ -190,6 +253,7 @@ body {
 
 .time-card {
   width: 100%;
+  min-width: 0;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 1rem;

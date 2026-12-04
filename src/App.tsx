@@ -1,31 +1,42 @@
-import { useMemo, useState } from 'react'
-import { useCurrentTime } from './hooks/useCurrentTime'
+import { useRef, useState } from 'react'
 import { useTimezones } from './hooks/useTimezones'
-import TimeCard from './components/TimeCard'
-import TimezoneSelect from './components/TimezoneSelect'
-import CountrySelect from './components/CountrySelect'
+import ClockPanel from './components/ClockPanel'
 import { detectBrowserTimezone } from './data/timezones'
 import { COUNTRIES, detectDefaultCountryCode, findCountry } from './data/countries'
 
-type PickerMode = 'country' | 'timezone'
+interface Clock {
+  id: number
+  timezone: string
+}
+
+const ROOT_CLOCK_ID = 0
+const MAX_CLOCKS = 10
 
 export default function App() {
-  const [timezone, setTimezone] = useState(() => {
+  const [clocks, setClocks] = useState<Clock[]>(() => {
     // Prefer a curated country's timezone so the country picker starts in
     // sync; only fall back to the raw browser zone if none matched.
     const country = findCountry(detectDefaultCountryCode())
-    return country?.timezone ?? detectBrowserTimezone()
+    return [{ id: ROOT_CLOCK_ID, timezone: country?.timezone ?? detectBrowserTimezone() }]
   })
-  const [pickerMode, setPickerMode] = useState<PickerMode>('country')
-  const { data, error, isLoading, refresh } = useCurrentTime(timezone)
+  const nextIdRef = useRef(ROOT_CLOCK_ID + 1)
   const timezones = useTimezones()
 
-  // Derived, not separate state, so the two pickers can never drift apart -
-  // whichever one last changed `timezone` wins, the other just reflects it.
-  const selectedCountryCode = useMemo(
-    () => COUNTRIES.find((country) => country.timezone === timezone)?.code ?? '',
-    [timezone],
-  )
+  const canAddClock = clocks.length < MAX_CLOCKS
+
+  const addClock = () => {
+    if (!canAddClock) return
+    // Start the new clock on a country not already shown, so it's
+    // immediately useful for comparison instead of duplicating one.
+    const shown = new Set(clocks.map((clock) => clock.timezone))
+    const timezone = COUNTRIES.find((country) => !shown.has(country.timezone))?.timezone ?? 'UTC'
+    setClocks((current) => [...current, { id: nextIdRef.current++, timezone }])
+  }
+
+  const setClockTimezone = (id: number, timezone: string) =>
+    setClocks((current) => current.map((clock) => (clock.id === id ? { ...clock, timezone } : clock)))
+
+  const closeClock = (id: number) => setClocks((current) => current.filter((clock) => clock.id !== id))
 
   return (
     <div className="app">
@@ -48,40 +59,31 @@ export default function App() {
         )}
       </header>
 
-      <main className="app__main">
-        <TimeCard
-          picker={
-            <div className="location-picker">
-              {pickerMode === 'country' ? (
-                <CountrySelect
-                  countries={COUNTRIES}
-                  value={selectedCountryCode}
-                  onChange={(code) => {
-                    const country = findCountry(code)
-                    if (country) setTimezone(country.timezone)
-                  }}
-                />
-              ) : (
-                <TimezoneSelect timezones={timezones} value={timezone} onChange={setTimezone} />
-              )}
-            </div>
-          }
-          pickerModeToggle={
-            <label className="location-picker__checkbox">
-              <input
-                type="checkbox"
-                checked={pickerMode === 'timezone'}
-                onChange={(event) => setPickerMode(event.target.checked ? 'timezone' : 'country')}
-              />
-              Timezone
-            </label>
-          }
-          data={data}
-          isLoading={isLoading}
-          onRefresh={refresh}
-          isRefreshing={isLoading}
-          isOffline={error !== null}
-        />
+      <main className={`app__main${clocks.length > 1 ? ' app__main--multi' : ''}`}>
+        <div className="clock-list">
+          {clocks.map((clock) => (
+            <ClockPanel
+              key={clock.id}
+              timezone={clock.timezone}
+              onTimezoneChange={(timezone) => setClockTimezone(clock.id, timezone)}
+              timezones={timezones}
+              onClose={clock.id === ROOT_CLOCK_ID ? undefined : () => closeClock(clock.id)}
+            />
+          ))}
+        </div>
+
+        <button
+          type="button"
+          className="add-clock-button"
+          onClick={addClock}
+          disabled={!canAddClock}
+          title={canAddClock ? 'Add clock' : `Up to ${MAX_CLOCKS} clocks`}
+        >
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+            <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z" />
+          </svg>
+          <span>{canAddClock ? 'Add clock' : `Maximum ${MAX_CLOCKS} clocks`}</span>
+        </button>
       </main>
 
       <footer className="app__footer">
