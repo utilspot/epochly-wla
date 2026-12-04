@@ -1,6 +1,6 @@
 {
   "name": "epochly-wla",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "type": "module",
   "description": "Current time service, IANA time zones, ISO 8601, epoch seconds, iCal strings.",
   "homepage": "https://github.com/utilspot/epochly-wla",
@@ -14,14 +14,15 @@
     "preview": "node scripts/vite-run.mjs preview",
     "bitmake": "npx bitmake build",
     "server": "./build/package/bin/epochly_server",
-    "start": "node scripts/vite-run.mjs dev"
+    "start": "node scripts/vite-run.mjs dev",
+    "clean": "node tools/clean.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.7.4",
     "@types/react": "^18.3.5",
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "^5.2.0",
-    "bitmake": "^0.0.1-develop.16",
+    "bitmake": "^1.1.0",
     "country-flag-emoji-polyfill": "^0.1.10",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

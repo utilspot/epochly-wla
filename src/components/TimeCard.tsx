@@ -16,6 +16,8 @@ interface TimeCardProps {
   /** True while the most recent poll has failed - the displayed value is
    *  just a local extrapolation until the next poll succeeds again. */
   isOffline: boolean
+  /** Renders a close button when given; omitted for the root clock. */
+  onClose?: () => void
 }
 
 function pad(value: number): string {
@@ -42,6 +44,7 @@ export default function TimeCard({
   onRefresh,
   isRefreshing,
   isOffline,
+  onClose,
 }: TimeCardProps) {
   return (
     <div className="time-card">
@@ -124,7 +127,16 @@ export default function TimeCard({
         </>
       )}
 
-      {pickerModeToggle}
+      <div className="time-card__footer">
+        {pickerModeToggle}
+        {onClose && (
+          <button type="button" className="time-card__remove-button" onClick={onClose} aria-label="Remove this clock" title="Remove this clock">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" />
+            </svg>
+          </button>
+        )}
+      </div>
     </div>
   )
 }
